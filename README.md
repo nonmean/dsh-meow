@@ -9,11 +9,12 @@ Audio API, so there is nothing to download and no binary asset to trust.
 
 ## Compatibility
 
-Built and verified against **DeepSeek Harness 0.3.0-rc.1** with Cordis
-4.2.0, React 19.3, and Node 24.22.3 or newer on macOS. It uses only published
-extension points — the approval/request and user-questions/request waterfalls,
-session/event, the webServer route registry, the slot registry, and the
-dsh.client bundle format.
+Built and verified against **DeepSeek Harness 0.3.0-rc.1** with Cordis 4.2.0
+and React 19.3 on macOS. DSH 0.3 requires Node 24.22.3 or newer (or 26.13.1+),
+and `engines.node` states the same. It uses only published extension points —
+the approval/request and user-questions/request waterfalls, session/event, the
+webServer route registry, the slot registry, and the dsh.client bundle
+format.
 
 The `@deepseek-ai/dsh-*` `peerDependencies` and `engines.dsh` ranges name the
 DSH line this build targets. DSH 0.2 added a boot-time compatibility preflight
