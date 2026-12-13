@@ -292,6 +292,10 @@ function registerRoutes(ctx: Context, controller: MeowController): void {
     httpCtx.effect(() => {
       const disposers: Array<() => void> = []
 
+      // No explicit auth rule: since DSH 0.3 the web server defaults a
+      // route to authenticated access, and the browser half's same-origin
+      // fetch carries the browser-session cookie. The handlers' own
+      // Sec-Fetch-Site guard still refuses cross-site callers.
       disposers.push(httpCtx.webServer.register({
         kind: 'exact',
         path: '/meow/state',

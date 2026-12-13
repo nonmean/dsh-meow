@@ -24,7 +24,9 @@ interface Envelope {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
   try {
-    response = await fetch(path, init)
+    // The host routes require the authenticated browser session (the DSH 0.3
+    // default); same-origin credentials carry its cookie on every poll.
+    response = await fetch(path, { credentials: 'same-origin', ...init })
   } catch (error) {
     throw new MeowApiError('network', error instanceof Error ? error.message : String(error))
   }

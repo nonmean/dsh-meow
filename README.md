@@ -9,16 +9,19 @@ Audio API, so there is nothing to download and no binary asset to trust.
 
 ## Compatibility
 
-Built and verified against **DeepSeek Harness 0.2.1-alpha.1** with Cordis
-4.0.5-alpha.1 on macOS and Node 24. It uses only published extension points —
-the approval/request and user-questions/request waterfalls, session/event, the
-webServer route registry, the slot registry, and the dsh.client bundle
-format.
+Built and verified against **DeepSeek Harness 0.3.0-rc.1** with Cordis
+4.2.0, React 19.3, and Node 24.22.3 or newer on macOS. It uses only published
+extension points — the approval/request and user-questions/request waterfalls,
+session/event, the webServer route registry, the slot registry, and the
+dsh.client bundle format.
 
 The `@deepseek-ai/dsh-*` `peerDependencies` and `engines.dsh` ranges name the
 DSH line this build targets. DSH 0.2 added a boot-time compatibility preflight
-that disables any bundle whose DSH peer ranges do not satisfy the running
-version, so keep those ranges in step with the DSH version you run.
+that disables a bundle whose declared requirements reject the running version;
+since DSH 0.2.1 `engines.dsh` alone decides when it is present, so keep it in
+step with the DSH version you run. DSH 0.3 runs the Web client on React 19, so
+the browser bundle is built against the React 19 types and keeps React
+external in favor of the shell's module table.
 
 ## The four moments
 
@@ -37,8 +40,11 @@ without claiming it from the browser answerer.
 
 ## Settings
 
-Open **Settings → General** and find **Meow notification sound**. The master
-switch is the enable/disable control. While it is on, the row also offers:
+Open **Settings → General** and find **Meow notification sound** in the
+Preferences group. The row is an additive `settings.general.item`
+contribution, which DSH 0.3 keeps for plugin rows beside the built-in
+preferences. The master switch is the enable/disable control. While it is on,
+the row also offers:
 
 - one checkbox per moment (confirmation, input, error, done);
 - **Include subagent sessions** — off by default, so a delegated child's turn
@@ -73,6 +79,9 @@ This appends dsh-meow to the web profile's bundle list and mounts its
 cordis.patch.yml host row. The browser half ships through the package.json
 dsh.client declaration and needs no separate roster row.
 
+In DSH 0.3 you can also install a local checkout from **Plugins → Add
+plugin**; the CLI above and the Plugins page both record the same bundle.
+
 Then **restart dsh web** (or reload the page if the profile HMR picked the row
 up) and hard-refresh the browser so the new client bundle is fetched. The
 Settings row appears under General.
@@ -92,7 +101,9 @@ pnpm dsh plugin --profile web remove dsh-meow
   one synthesized meow per queued event, and registers the Settings row. The
   first poll adopts the host cursor without playing, so reloading a page never
   replays an old backlog.
-- Routes refuse cross-site callers (Sec-Fetch-Site: cross-site).
+- Routes require the authenticated browser session (the DSH 0.3 default for
+  web routes) and refuse cross-site callers (Sec-Fetch-Site: cross-site). An
+  unauthenticated request gets 401 before the handler runs.
 
 Browsers block audio until a user gesture. The player resumes its AudioContext
 on the first pointer or key event, and only schedules while the context is
@@ -101,11 +112,17 @@ running, so a meow plays from the first event after you interact with the page.
 ## Development
 
 ~~~
-pnpm install     # or symlink node_modules as described below
 pnpm build       # tsdown -> lib/index.js + lib/client.js (committed)
 pnpm typecheck   # tsc --noEmit
 pnpm smoke       # host- and browser-half smoke tests, no DSH runtime needed
 ~~~
+
+The package declares no runtime dependencies: the Host half resolves the DSH
+packages from the running profile, and the browser half takes React from the
+shell's module table. For typecheck and build, make `./node_modules` resolve
+the running DSH installation's `@deepseek-ai/*`, `react`, `typescript`, and
+`tsdown` packages; a symlink to the profile's `node_modules` is enough. DSH
+0.3 requires Node 24.22.3+ (or 26.13.1+); `engines.node` states the same.
 
 The browser bundle is emitted in the DSH client module system's lazy-CJS
 factory format (window.__ModuleLoader__.load), with only the frozen
@@ -117,12 +134,19 @@ plugin installs from a checkout or a git URL without a build step.
 | Symptom | Fix |
 |---|---|
 | No sound at all | Click or type in the page once (browser autoplay policy), then Test. |
-| Settings row missing | Restart dsh web and hard-refresh; confirm the bundle is in the web profile's dsh.profile.bundles. |
+| Settings row missing | If the Plugins page reports `incompatible-version`, raise `engines.dsh` to the running DSH version. Otherwise restart dsh web and hard-refresh; confirm the bundle is in the web profile's dsh.profile.bundles. |
 | Meows too often | Turn off individual moments, or keep Include subagent sessions off. |
 | Meows on every tool error | The plugin only meows on a turn that ends in error, not on recoverable tool errors; if a turn ends in error repeatedly, that is the signal. |
 
 ## Version history
 
+- **0.3.0** — retargeted to DeepSeek Harness 0.3.0-rc.1, Cordis 4.2.0,
+  React 19.3, and Node 24.22.3+. `engines.dsh` is authoritative for the
+  compatibility preflight, the browser build's external platform table matches
+  the 0.3 module table (including `zod` and `@tanstack/react-virtual`), and
+  the same-origin /meow routes rely on DSH 0.3's authenticated web-route
+  default. The Settings row stays an additive `settings.general.item`
+  contribution.
 - **0.2.0** — retargeted to DeepSeek Harness 0.2.1-alpha.1 and Cordis
   4.0.5-alpha.1. The `@deepseek-ai/dsh-*` `peerDependencies` and
   `engines.dsh` now satisfy the DSH 0.2 compatibility preflight (the earlier
