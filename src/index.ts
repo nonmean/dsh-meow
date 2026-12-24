@@ -224,13 +224,13 @@ function observe(ctx: Context, controller: MeowController): void {
   ctx.on('approval/request', (_request, next) => {
     controller.emit('approval')
     return next()
-  }, true)
+  }, { prepend: true })
 
   // Input needed. Same prepend-then-delegate shape for the question seam.
   ctx.on('user-questions/request', (_request, next) => {
     controller.emit('question')
     return next()
-  }, true)
+  }, { prepend: true })
 
   // Task done / something wrong, from the durable turn boundary.
   ctx.on('session/event', (session, event) => {

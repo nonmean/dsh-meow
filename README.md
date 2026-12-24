@@ -9,18 +9,18 @@ Audio API, so there is nothing to download and no binary asset to trust.
 
 ## Compatibility
 
-Built and verified against **DeepSeek Harness 0.3.0-rc.1** with Cordis 4.2.0
-and React 19.3 on macOS. DSH 0.3 requires Node 24.22.3 or newer (or 26.13.1+),
-and `engines.node` states the same. It uses only published extension points —
-the approval/request and user-questions/request waterfalls, session/event, the
-webServer route registry, the slot registry, and the dsh.client bundle
-format.
+Built and verified against **DeepSeek Harness 0.4.0-alpha.1** with Cordis
+4.2.2-alpha.3 and React 19.3 on macOS. DSH 0.4 requires Node 24.22.3 or newer
+(or 26.13.1+), and `engines.node` states the same. It uses only published
+extension points — the approval/request and user-questions/request waterfalls,
+session/event, the webServer route registry, the slot registry, and the
+dsh.client bundle format.
 
 The `@deepseek-ai/dsh-*` `peerDependencies` and `engines.dsh` ranges name the
 DSH line this build targets. DSH 0.2 added a boot-time compatibility preflight
 that disables a bundle whose declared requirements reject the running version;
 since DSH 0.2.1 `engines.dsh` alone decides when it is present, so keep it in
-step with the DSH version you run. DSH 0.3 runs the Web client on React 19, so
+step with the DSH version you run. DSH 0.3 and later run the Web client on React 19, so
 the browser bundle is built against the React 19 types and keeps React
 external in favor of the shell's module table.
 
@@ -80,7 +80,7 @@ This appends dsh-meow to the web profile's bundle list and mounts its
 cordis.patch.yml host row. The browser half ships through the package.json
 dsh.client declaration and needs no separate roster row.
 
-In DSH 0.3 you can also install a local checkout from **Plugins → Add
+In DSH 0.3 and later you can also install a local checkout from **Plugins → Add
 plugin**; the CLI above and the Plugins page both record the same bundle.
 
 Then **restart dsh web** (or reload the page if the profile HMR picked the row
@@ -102,7 +102,7 @@ pnpm dsh plugin --profile web remove dsh-meow
   one synthesized meow per queued event, and registers the Settings row. The
   first poll adopts the host cursor without playing, so reloading a page never
   replays an old backlog.
-- Routes require the authenticated browser session (the DSH 0.3 default for
+- Routes require the authenticated browser session (the DSH 0.3-and-later default for
   web routes) and refuse cross-site callers (Sec-Fetch-Site: cross-site). An
   unauthenticated request gets 401 before the handler runs.
 
@@ -123,7 +123,7 @@ packages from the running profile, and the browser half takes React from the
 shell's module table. For typecheck and build, make `./node_modules` resolve
 the running DSH installation's `@deepseek-ai/*`, `react`, `typescript`, and
 `tsdown` packages; a symlink to the profile's `node_modules` is enough. DSH
-0.3 requires Node 24.22.3+ (or 26.13.1+); `engines.node` states the same.
+0.4 requires Node 24.22.3+ (or 26.13.1+); `engines.node` states the same.
 
 The browser bundle is emitted in the DSH client module system's lazy-CJS
 factory format (window.__ModuleLoader__.load), with only the frozen
@@ -141,6 +141,12 @@ plugin installs from a checkout or a git URL without a build step.
 
 ## Version history
 
+- **0.4.0** — retargeted to DeepSeek Harness 0.4.0-alpha.1 and Cordis
+  4.2.2-alpha.3. The prepended approval and user-questions listeners now pass
+  `{ prepend: true }` as the Cordis `EventOptions` object, replacing the removed
+  boolean shorthand so they keep observing requests before the browser answerers.
+  `engines.dsh` and the `@deepseek-ai/dsh-*` `peerDependencies` now name the 0.4
+  line.
 - **0.3.0** — retargeted to DeepSeek Harness 0.3.0-rc.1, Cordis 4.2.0,
   React 19.3, and Node 24.22.3+. `engines.dsh` is authoritative for the
   compatibility preflight, the browser build's external platform table matches

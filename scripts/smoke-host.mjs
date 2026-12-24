@@ -22,14 +22,16 @@ assert.equal(plugin.name, 'dsh-meow')
 assert.equal(typeof plugin.apply, 'function')
 
 const handlers = new Map()
+const listenerOptions = new Map()
 const routes = new Map()
 const ctx = {
   get: () => undefined,
   logger: { info: () => {}, warn: () => {} },
-  on: (event, listener) => {
+  on: (event, listener, options) => {
     const list = handlers.get(event) ?? []
     list.push(listener)
     handlers.set(event, list)
+    listenerOptions.set(event, options)
     return () => {}
   },
   inject: (_deps, callback) => {
@@ -48,6 +50,9 @@ const ctx = {
 plugin.apply(ctx)
 assert.ok(routes.has('/meow/state'), 'state route registered')
 assert.ok(routes.has('/meow/events'), 'events route registered')
+assert.deepEqual(listenerOptions.get('approval/request'), { prepend: true }, 'approval listener prepended via EventOptions')
+assert.deepEqual(listenerOptions.get('user-questions/request'), { prepend: true }, 'question listener prepended via EventOptions')
+assert.equal(listenerOptions.get('session/event'), undefined, 'session listener keeps ordinary order')
 
 function emit(event, ...args) {
   for (const listener of handlers.get(event) ?? []) listener(...args)
