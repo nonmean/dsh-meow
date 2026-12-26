@@ -9,8 +9,8 @@ Audio API, so there is nothing to download and no binary asset to trust.
 
 ## Compatibility
 
-Built and verified against **DeepSeek Harness 0.4.0-alpha.1** with Cordis
-4.2.2-alpha.3 and React 19.3 on macOS. DSH 0.4 requires Node 24.22.3 or newer
+Built and verified against **DeepSeek Harness 0.4.0-rc.1** with Cordis
+4.3.0 and React 19.3 on macOS. DSH 0.4 requires Node 24.22.3 or newer
 (or 26.13.1+), and `engines.node` states the same. It uses only published
 extension points — the approval/request and user-questions/request waterfalls,
 session/event, the webServer route registry, the slot registry, and the
@@ -141,6 +141,11 @@ plugin installs from a checkout or a git URL without a build step.
 
 ## Version history
 
+- **0.4.1** — retargeted to DeepSeek Harness 0.4.0-rc.1 and Cordis 4.3.0.
+  `engines.dsh` and the `@deepseek-ai/dsh-*` `peerDependencies` now name the
+  0.4.0-rc.1 line, and the Cordis peer names 4.3.0. No source changes were
+  needed; the committed bundles rebuild byte-identically and the smoke tests
+  pass against the 0.4.0-rc.1 installation.
 - **0.4.0** — retargeted to DeepSeek Harness 0.4.0-alpha.1 and Cordis
   4.2.2-alpha.3. The prepended approval and user-questions listeners now pass
   `{ prepend: true }` as the Cordis `EventOptions` object, replacing the removed
